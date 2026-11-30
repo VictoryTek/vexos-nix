@@ -5,6 +5,18 @@
 # Wired into every nixosConfiguration via the `customPkgsOverlayModule`
 # helper in flake.nix.
 final: prev: {
+  # TEMPORARY: nixpkgs' default yt-dlp JS runtime (deno) pulls rusty-v8, whose
+  # from-source build currently fails (gn "Assignment had no effect") and is not
+  # in the binary cache. Use the cached nodejs runtime instead. Drop this
+  # override once deno/rusty-v8 builds again on the pinned nixpkgs.
+  # yt-dlp only enables deno by default, so also pass `--js-runtimes node`.
+  yt-dlp = (prev.yt-dlp.override { jsRuntime = final.nodejs; }).overrideAttrs (old: {
+    nativeBuildInputs = old.nativeBuildInputs ++ [ final.makeWrapper ];
+    postInstall = (old.postInstall or "") + ''
+      wrapProgram $out/bin/yt-dlp --add-flags "--js-runtimes node"
+    '';
+  });
+
   vexos = (prev.vexos or { }) // {
     cockpit-navigator    = final.callPackage ./cockpit-navigator { };
     cockpit-file-sharing = final.callPackage ./cockpit-file-sharing { };
