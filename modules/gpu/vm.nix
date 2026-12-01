@@ -47,6 +47,16 @@ in
   # the version is no longer the reason.)
   services.scx.enable = lib.mkForce false;
 
+  # Steam requires GPU hardware that VMs don't have; disabling avoids building
+  # the steam FOD (Valve's CDN serves inconsistent tarballs for the same version).
+  # Lives here (not in hosts/desktop-vm.nix) so the /etc/nixos wrapper, which
+  # consumes nixosModules.gpuVm and never loads hosts/*.nix, gets it too.
+  programs.steam.enable = lib.mkForce false;
+
+  # No Razer hardware in a guest, and the OpenRazer kernel module does not build
+  # against the VM kernel (see commit c48fa6b). Same wrapper rationale as above.
+  hardware.openrazer.enable = lib.mkForce false;
+
   # Swap is deliberately NOT disabled here. A guest cannot be given more memory
   # than its configured maximum — ballooning only hands unused pages back to the
   # host — so "the hypervisor manages memory" is not a substitute for swap. A

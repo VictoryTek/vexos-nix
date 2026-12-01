@@ -42,6 +42,7 @@
     ./modules/appimage.nix
     ./modules/asus-opt.nix
     ./modules/boot-discovery.nix
+    ./modules/razer.nix             # OpenRazer daemon + Polychromatic (off on VM guests via modules/gpu/vm.nix)
     ./modules/vpn.nix               # PIA VPN + toggleable kill switch (vexos-vpn / just vpn-*)
   ];
 
