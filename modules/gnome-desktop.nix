@@ -183,6 +183,8 @@ in
             "btrfs-assistant.desktop"
             "org.gnome.SystemMonitor.desktop"
             "com.system76.Popsicle.desktop"
+            "polychromatic.desktop"
+            "org.openrgb.OpenRGB.desktop"
           ];
         };
       };
