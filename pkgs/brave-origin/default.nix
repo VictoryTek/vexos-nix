@@ -62,11 +62,11 @@
 
 stdenv.mkDerivation rec {
   pname   = "brave-origin";
-  version = "1.100.59";
+  version = "1.101.62";
 
   src = fetchzip {
     url    = "https://github.com/brave/brave-browser/releases/download/v${version}/brave-origin-${version}-linux-amd64.zip";
-    hash   = "sha256-ZpLY8gwfvYVA+eigvj59L7S3ciETvgFRXkLCrO+Uz3I=";
+    hash   = "sha256-OhAM5IIzK19jOKsI/HX+5k9a7exUfsl+LygTJ3tovzw=";
     # The zip extracts to a flat directory (no top-level subdirectory).
     stripRoot = false;
   };
