@@ -70,6 +70,33 @@ in
       systemd.user.tmpfiles.users.${config.vexos.user.name}.rules = lib.concatMap
         (dir: map (name: "L+ %h/${dir}/${name} - - - - ${centralSet}/${name}") (lib.attrNames skills))
         [ ".claude/skills" ".agents/skills" ];
+
+      # tmpfiles only creates links. A skill dropped from the set (e.g. the old
+      # superpowers skills) would keep its link to an older agent-skills store
+      # path, still loaded by the agents. Remove links into any *-agent-skills
+      # store path whose name is not in the current set; other links are left alone.
+      systemd.user.services.vexos-agent-skills-prune = {
+        description = "VexOS: remove links to agent skills no longer installed";
+        after = [ "systemd-tmpfiles-setup.service" ];
+        wantedBy = [ "default.target" ];
+        unitConfig.ConditionUser = config.vexos.user.name;
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${pkgs.writeShellScript "vexos-agent-skills-prune" ''
+            for dir in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
+              for link in "$dir"/*; do
+                [ -L "$link" ] || continue
+                target=$(readlink "$link")
+                case "$target" in /nix/store/*) ;; *) continue ;; esac
+                top=''${target#/nix/store/}
+                case "''${top%%/*}" in *-agent-skills) ;; *) continue ;; esac
+                name=''${link##*/}
+                [ -e "${centralSet}/$name" ] || rm -f -- "$link"
+              done
+            done
+          ''}";
+        };
+      };
     })
   ];
 }
