@@ -168,11 +168,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796348824,
-        "narHash": "sha256-eaFhPSI2cvYfYyoLeZexzj6prwQ60ITtZgIWbiiJzjc=",
+        "lastModified": 1796353990,
+        "narHash": "sha256-T3EKGFBeRPFQz41PzL+0/CM1paDF0aMi0mvNEJMUFiE=",
         "owner": "VictoryTek",
         "repo": "gliff",
-        "rev": "7b3a9e4cfe95a7f5ca8c4d065d9fcc6309eee294",
+        "rev": "388a4eaba6a1d631fa90a5594efec76d67e6bd53",
         "type": "github"
       },
       "original": {
