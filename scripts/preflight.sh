@@ -13,9 +13,9 @@
 #   [2/12]  Dry-build current machine variant only (full CI validation handled by GitHub Actions)
 #   [3/12]  hardware-configuration.nix not tracked
 #   [4/12]  system.stateVersion (all 6 configuration-*.nix files)
-#   [5/12]  flake.lock validation (committed, pinned, freshness)
+#   [5/12]  flake.lock validation (committed, pinned, freshness, inputs follow nixpkgs)
 #   [6/12]  Nix formatting
-#   [7/12]  Secret scan
+#   [7/12]  Secret scan + world-writable permission guard for modules/server
 #   [8/12]  vexos-update package builds (shellcheck runs at build time)
 #   [9/12]  shellcheck over scripts/*.sh and scripts/lib/*.sh (installer code)
 #   [10/12] Server service name list derives from the option declarations
@@ -317,6 +317,50 @@ elif [ "$HAS_JQ" -eq 0 ]; then
 else
   warn "Skipping flake.lock freshness check — flake.lock not found"
 fi
+
+echo "  --- 5d: direct inputs follow nixpkgs (HARD) ---"
+# AGENTS.md: new flake inputs set inputs.nixpkgs.follows = "nixpkgs" unless a
+# comment in flake.nix justifies the exception. In flake.lock a follows is an
+# array; a plain string means the input pins its own nixpkgs. Add a justified
+# exception to NIXPKGS_OWN_PIN_OK below, next to its comment in flake.nix.
+# Limit: only a dependency named exactly "nixpkgs" is inspected, so an input
+# pinning another name (proxmox-nixos pins nixpkgs-stable) is not covered.
+# (impermanence is listed although flake.nix claims it has no nixpkgs
+# dependency; flake.lock shows it does. Fix that input, then drop it here.)
+NIXPKGS_OWN_PIN_OK="impermanence noctalia vexboard"
+if [ "$HAS_JQ" -eq 1 ] && [ -f flake.lock ]; then
+  # Direct inputs with a nixpkgs dependency that is not exactly ["nixpkgs"]
+  # (a string = own pin; another array = follows some other input).
+  if ! OWN_PIN=$(jq -r '
+    . as $l | .nodes.root.inputs | to_entries[]
+    | select(.value | type == "string")
+    | select(($l.nodes[.value].inputs.nixpkgs // ["nixpkgs"]) != ["nixpkgs"])
+    | .key
+  ' flake.lock 2>&1); then
+    fail "5d: jq could not read flake.lock: $OWN_PIN"
+    EXIT_CODE=1
+    OWN_PIN=""
+    JQ_FAILED=1
+  fi
+  BAD_PIN=""
+  for INPUT_NAME in $OWN_PIN; do
+    case " $NIXPKGS_OWN_PIN_OK " in
+      *" $INPUT_NAME "*) ;;
+      *) BAD_PIN="${BAD_PIN}    - ${INPUT_NAME}\n" ;;
+    esac
+  done
+  if [ -n "$BAD_PIN" ]; then
+    fail "Inputs pin their own nixpkgs (add inputs.nixpkgs.follows = \"nixpkgs\", or justify in flake.nix and add to NIXPKGS_OWN_PIN_OK):"
+    echo -e "$BAD_PIN"
+    EXIT_CODE=1
+  elif [ "${JQ_FAILED:-0}" -eq 0 ]; then
+    pass "Every direct input follows nixpkgs (or is a justified exception)"
+  fi
+elif [ "$HAS_JQ" -eq 0 ]; then
+  warn "Skipping nixpkgs-follows check — jq not available"
+else
+  warn "Skipping nixpkgs-follows check — flake.lock not found"
+fi
 echo ""
 
 # ---------- CHECK 6: Nix formatting (WARN) -----------------------------------
@@ -426,6 +470,23 @@ else
     echo "$NEXTCLOUD_INSECURE_HTTP_MATCHES" | sed 's/^/    /'
   else
     pass "No tracked explicit insecure Nextcloud HTTP exposure declarations"
+  fi
+
+  echo ""
+  echo "  --- 7f: world-writable modes in server modules (HARD) ---"
+  # Flags mode = "...", tmpfiles rules and chmod calls whose "other" bits include write.
+  # tmpfiles: type token with modifiers (d, d!, v, ...), path, then the mode.
+  # chmod: the mode operand directly after any options, optionally quoted.
+  # Comment-only lines are dropped.
+  WORLD_WRITABLE=$(grep -rEn \
+    'mode[[:space:]]*=[[:space:]]*"[0-7]*[2367]"|"[a-zA-Z][-!+~^=]*[[:space:]]+[^[:space:]"]+[[:space:]]+[~:-]*[0-7]*[2367][[:space:]]|chmod[[:space:]]+(-[A-Za-z-]+[[:space:]]+)*["'"'"']?([0-7]*[2367]|([ugoa]*[-+=][rwxXst]*,)*[ugoa]*[ao][ugoa]*[+=][rwxXst]*w[rwxXst]*(,[ugoa]*[-+=][rwxXst]*)*)["'"'"']?([[:space:]]|$)|install[[:space:]][^#]*(-[A-Za-z]*m|--mode=?)[[:space:]]*["'"'"']?[0-7]*[2367]["'"'"']?([[:space:]]|$)' \
+    modules/server 2>/dev/null | grep -Ev ':[0-9]+:[[:space:]]*#' || true)
+  if [ -n "$WORLD_WRITABLE" ]; then
+    fail "World-writable permissions in modules/server:"
+    echo "$WORLD_WRITABLE" | sed 's/^/    /'
+    EXIT_CODE=1
+  else
+    pass "No world-writable permissions in server modules"
   fi
 
   echo ""
