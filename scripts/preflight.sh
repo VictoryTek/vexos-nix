@@ -323,13 +323,20 @@ echo "  --- 5d: direct inputs follow nixpkgs (HARD) ---"
 # comment in flake.nix justifies the exception. In flake.lock a follows is an
 # array; a plain string means the input pins its own nixpkgs. Add a justified
 # exception to NIXPKGS_OWN_PIN_OK below, next to its comment in flake.nix.
-NIXPKGS_OWN_PIN_OK="impermanence noctalia"
+NIXPKGS_OWN_PIN_OK="impermanence noctalia vexboard"
 if [ "$HAS_JQ" -eq 1 ] && [ -f flake.lock ]; then
-  OWN_PIN=$(jq -r '
+  # Direct inputs with a nixpkgs dependency that is not exactly ["nixpkgs"]
+  # (a string = own pin; another array = follows some other input).
+  if ! OWN_PIN=$(jq -r '
     . as $l | .nodes.root.inputs | to_entries[]
-    | select(($l.nodes[.value].inputs.nixpkgs // null) | type == "string")
+    | select(.value | type == "string")
+    | select(($l.nodes[.value].inputs.nixpkgs // ["nixpkgs"]) != ["nixpkgs"])
     | .key
-  ' flake.lock 2>/dev/null || true)
+  ' flake.lock 2>&1); then
+    fail "5d: jq could not read flake.lock: $OWN_PIN"
+    EXIT_CODE=1
+    OWN_PIN=""
+  fi
   BAD_PIN=""
   for INPUT_NAME in $OWN_PIN; do
     case " $NIXPKGS_OWN_PIN_OK " in
@@ -463,9 +470,12 @@ else
   echo ""
   echo "  --- 7f: world-writable modes in server modules (HARD) ---"
   # Flags mode = "...", tmpfiles rules and chmod calls whose "other" bits include write.
+  # tmpfiles: type token with modifiers (d, d!, v, ...), path, then the mode.
+  # chmod: the mode operand directly after any options, optionally quoted.
+  # Comment-only lines are dropped.
   WORLD_WRITABLE=$(grep -rEn \
-    'mode[[:space:]]*=[[:space:]]*"[0-7]*[2367]"|"[dDfFzZ]\+?[[:space:]]+[^[:space:]"]+[[:space:]]+[0-7]*[2367][[:space:]]|chmod[^#]*([oa][=+][rwx]*w|[0-7]*[2367][[:space:]])' \
-    modules/server 2>/dev/null || true)
+    'mode[[:space:]]*=[[:space:]]*"[0-7]*[2367]"|"[a-zA-Z][-!+~^=]*[[:space:]]+[^[:space:]"]+[[:space:]]+[~:-]*[0-7]*[2367][[:space:]]|chmod[[:space:]]+(-[A-Za-z-]+[[:space:]]+)*["'"'"']?([0-7]*[2367]|[ugoa]*[ao][ugoa]*[-+=][rwxXst]*w[rwxXst]*)["'"'"']?([[:space:]]|$)' \
+    modules/server 2>/dev/null | grep -Ev ':[0-9]+:[[:space:]]*#' || true)
   if [ -n "$WORLD_WRITABLE" ]; then
     fail "World-writable permissions in modules/server:"
     echo "$WORLD_WRITABLE" | sed 's/^/    /'
