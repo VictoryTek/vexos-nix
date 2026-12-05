@@ -45,8 +45,12 @@
 
     # nix-community/impermanence: declarative persistence for tmpfs-rooted systems.
     # Used exclusively by the stateless role (configuration-stateless.nix).
-    # impermanence has no nixpkgs dependency — follows not required.
-    impermanence.url = "github:nix-community/impermanence";
+    # Its own nixpkgs and home-manager pins follow ours (single copy in the lock).
+    impermanence = {
+      url = "github:nix-community/impermanence";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
 
     # disko: disk partitioning/formatting CLI. Used ONLY by
     # scripts/bare-metal-install.sh (fresh install of any role from the live

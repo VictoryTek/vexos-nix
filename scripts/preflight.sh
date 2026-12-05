@@ -327,9 +327,7 @@ echo "  --- 5d: direct inputs follow nixpkgs (HARD) ---"
 # exception to NIXPKGS_OWN_PIN_OK below, next to its comment in flake.nix.
 # Limit: only a dependency named exactly "nixpkgs" is inspected, so an input
 # pinning another name (proxmox-nixos pins nixpkgs-stable) is not covered.
-# (impermanence is listed although flake.nix claims it has no nixpkgs
-# dependency; flake.lock shows it does. Fix that input, then drop it here.)
-NIXPKGS_OWN_PIN_OK="impermanence noctalia vexboard"
+NIXPKGS_OWN_PIN_OK="noctalia vexboard"
 if [ "$HAS_JQ" -eq 1 ] && [ -f flake.lock ]; then
   # Direct inputs with a nixpkgs dependency that is not exactly ["nixpkgs"]
   # (a string = own pin; another array = follows some other input).
