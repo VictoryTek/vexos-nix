@@ -165,6 +165,7 @@ echo "[2/12] Verifying system closure (dry-build current machine variant)..."
 # Full multi-variant validation is delegated to GitHub Actions CI (see .github/workflows/ci.yml)
 # which runs on dedicated infrastructure with sufficient RAM.
 
+DRYBUILD_RAN=0
 if [ ! -f /etc/nixos/vexos-variant ]; then
   warn "Skipping dry-build — /etc/nixos/vexos-variant not found."
   warn "This file is written by the VexOS installer. On a fresh machine, skip is expected."
@@ -177,6 +178,7 @@ else
     warn "Skipping dry-build — /etc/nixos/vexos-variant is empty."
   else
     echo "  Dry-building current machine variant: ${CURRENT_VARIANT}"
+    DRYBUILD_RAN=1
     if command -v nixos-rebuild &>/dev/null && sudo -n true 2>/dev/null; then
       if sudo nixos-rebuild dry-build --impure --flake ".#${CURRENT_VARIANT}" 2>&1; then
         pass "nixos-rebuild dry-build .#${CURRENT_VARIANT} passed"
@@ -714,6 +716,9 @@ echo ""
 echo "========================================================"
 if [ "$EXIT_CODE" -eq 0 ]; then
   echo -e "${GREEN}Preflight PASSED — safe to push.${RESET}"
+  if [ "$DRYBUILD_RAN" -eq 0 ]; then
+    echo -e "${YELLOW}Dry-build was SKIPPED: no config was evaluated here. Only CI evaluates the configs.${RESET}"
+  fi
 else
   echo -e "${RED}Preflight FAILED — resolve issues before pushing.${RESET}"
 fi
