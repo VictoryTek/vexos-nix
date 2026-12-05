@@ -323,6 +323,8 @@ echo "  --- 5d: direct inputs follow nixpkgs (HARD) ---"
 # comment in flake.nix justifies the exception. In flake.lock a follows is an
 # array; a plain string means the input pins its own nixpkgs. Add a justified
 # exception to NIXPKGS_OWN_PIN_OK below, next to its comment in flake.nix.
+# (impermanence is listed although flake.nix claims it has no nixpkgs
+# dependency; flake.lock shows it does. Fix that input, then drop it here.)
 NIXPKGS_OWN_PIN_OK="impermanence noctalia vexboard"
 if [ "$HAS_JQ" -eq 1 ] && [ -f flake.lock ]; then
   # Direct inputs with a nixpkgs dependency that is not exactly ["nixpkgs"]
@@ -475,7 +477,7 @@ else
   # chmod: the mode operand directly after any options, optionally quoted.
   # Comment-only lines are dropped.
   WORLD_WRITABLE=$(grep -rEn \
-    'mode[[:space:]]*=[[:space:]]*"[0-7]*[2367]"|"[a-zA-Z][-!+~^=]*[[:space:]]+[^[:space:]"]+[[:space:]]+[~:-]*[0-7]*[2367][[:space:]]|chmod[[:space:]]+(-[A-Za-z-]+[[:space:]]+)*["'"'"']?([0-7]*[2367]|[ugoa]*[ao][ugoa]*[+=][rwxXst]*w[rwxXst]*)["'"'"']?([[:space:]]|$)' \
+    'mode[[:space:]]*=[[:space:]]*"[0-7]*[2367]"|"[a-zA-Z][-!+~^=]*[[:space:]]+[^[:space:]"]+[[:space:]]+[~:-]*[0-7]*[2367][[:space:]]|chmod[[:space:]]+(-[A-Za-z-]+[[:space:]]+)*["'"'"']?([0-7]*[2367]|([ugoa]*[-+=][rwxXst]*,)*[ugoa]*[ao][ugoa]*[+=][rwxXst]*w[rwxXst]*)["'"'"']?([[:space:]]|$)|install[[:space:]][^#]*(-m|--mode=?)[[:space:]]*["'"'"']?[0-7]*[2367]["'"'"']?([[:space:]]|$)' \
     modules/server 2>/dev/null | grep -Ev ':[0-9]+:[[:space:]]*#' || true)
   if [ -n "$WORLD_WRITABLE" ]; then
     fail "World-writable permissions in modules/server:"
