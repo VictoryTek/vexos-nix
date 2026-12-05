@@ -1,7 +1,7 @@
 {
   "wordcraft": {
-    "version": "0.19.1",
-    "hash": "sha256-ec48oixafPAa8p+HaZJTK/xVZJSs6ZDVpCSjIzLEbmw="
+    "version": "0.20.1",
+    "hash": "sha256-SVoLum7HYc7q3t2Zdq9aQOoG4H8/J7KPRlHYHsscblA="
   },
   "gridcraft": {
     "version": "0.20.0",
@@ -22,7 +22,7 @@
   "solidcraft": {
     "owner": "tangency-labs",
     "appId": "io.tangencylabs.solidcraft",
-    "version": "0.54.1",
-    "hash": "sha256-CYOcAI6ZlNjTLLwvXRfsiYNRwqoOWsK1Q3ijuIBZ8QM="
+    "version": "0.55.0",
+    "hash": "sha256-MWylQvwAG0Fq8W4tGe2DL7U5AHgT7CpdbSXRxMkYz18="
   }
 }
