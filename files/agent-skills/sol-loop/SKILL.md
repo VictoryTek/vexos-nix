@@ -1,6 +1,7 @@
 ---
 name: sol-loop
 description: Use when the user says "sol loop".
+model: sonnet
 ---
 
 # sol-loop
