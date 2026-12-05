@@ -160,3 +160,17 @@ Example first line: `fix(network): disable swap on ZFS server roles`. No "Commit
 Checkmark lines appear only for checks that ran and passed on the final code in this session; never include a line for a skipped check. `✔ Review approved` means the reviewer returned PASS. Omit the Preflight line if no preflight exists.
 
 Your last message for a change says where it stands: `PR #<n> merged: <url>`, or `PR #<n> open: <url> — waiting on <what>`. If the user asked for no commits (see Override), end with the commit message in the format above instead.
+
+## Agent skills
+
+### Issue tracker
+
+Issues are tracked in this repo's GitHub Issues, through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
