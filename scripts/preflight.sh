@@ -336,6 +336,7 @@ if [ "$HAS_JQ" -eq 1 ] && [ -f flake.lock ]; then
     fail "5d: jq could not read flake.lock: $OWN_PIN"
     EXIT_CODE=1
     OWN_PIN=""
+    JQ_FAILED=1
   fi
   BAD_PIN=""
   for INPUT_NAME in $OWN_PIN; do
@@ -348,7 +349,7 @@ if [ "$HAS_JQ" -eq 1 ] && [ -f flake.lock ]; then
     fail "Inputs pin their own nixpkgs (add inputs.nixpkgs.follows = \"nixpkgs\", or justify in flake.nix and add to NIXPKGS_OWN_PIN_OK):"
     echo -e "$BAD_PIN"
     EXIT_CODE=1
-  else
+  elif [ "${JQ_FAILED:-0}" -eq 0 ]; then
     pass "Every direct input follows nixpkgs (or is a justified exception)"
   fi
 elif [ "$HAS_JQ" -eq 0 ]; then
@@ -474,7 +475,7 @@ else
   # chmod: the mode operand directly after any options, optionally quoted.
   # Comment-only lines are dropped.
   WORLD_WRITABLE=$(grep -rEn \
-    'mode[[:space:]]*=[[:space:]]*"[0-7]*[2367]"|"[a-zA-Z][-!+~^=]*[[:space:]]+[^[:space:]"]+[[:space:]]+[~:-]*[0-7]*[2367][[:space:]]|chmod[[:space:]]+(-[A-Za-z-]+[[:space:]]+)*["'"'"']?([0-7]*[2367]|[ugoa]*[ao][ugoa]*[-+=][rwxXst]*w[rwxXst]*)["'"'"']?([[:space:]]|$)' \
+    'mode[[:space:]]*=[[:space:]]*"[0-7]*[2367]"|"[a-zA-Z][-!+~^=]*[[:space:]]+[^[:space:]"]+[[:space:]]+[~:-]*[0-7]*[2367][[:space:]]|chmod[[:space:]]+(-[A-Za-z-]+[[:space:]]+)*["'"'"']?([0-7]*[2367]|[ugoa]*[ao][ugoa]*[+=][rwxXst]*w[rwxXst]*)["'"'"']?([[:space:]]|$)' \
     modules/server 2>/dev/null | grep -Ev ':[0-9]+:[[:space:]]*#' || true)
   if [ -n "$WORLD_WRITABLE" ]; then
     fail "World-writable permissions in modules/server:"
