@@ -1,7 +1,7 @@
 {
   "wordcraft": {
-    "version": "0.20.1",
-    "hash": "sha256-SVoLum7HYc7q3t2Zdq9aQOoG4H8/J7KPRlHYHsscblA="
+    "version": "0.20.2",
+    "hash": "sha256-odoFaSuLfxOBpsbHaq/WzcSLf1f6y+byMPCJavyP6Aw="
   },
   "gridcraft": {
     "version": "0.20.0",
@@ -12,8 +12,8 @@
     "hash": "sha256-yp3vkyew6iR2Cuwq8G2rKXsni8JFytQwJutLKkdqZHU="
   },
   "photocraft": {
-    "version": "0.24.1",
-    "hash": "sha256-RWd7ypquDBS/b2I4SarnW7OU/2FbbVsZIZFqg3SXDBc="
+    "version": "0.24.2",
+    "hash": "sha256-1fXOYfDuvMKazayyFcwW6VrJP6kKzhG+f4EUcBIGk64="
   },
   "craft-anything": {
     "version": "0.6.1",
@@ -22,7 +22,7 @@
   "solidcraft": {
     "owner": "tangency-labs",
     "appId": "io.tangencylabs.solidcraft",
-    "version": "0.56.0",
-    "hash": "sha256-Gw7oj6Cfw74150GtqBo+A+naS9m+4fhMkaYJBbBhzV8="
+    "version": "0.57.0",
+    "hash": "sha256-2xYWy9+wEN5nnF6cXUIWea2Cncsbi7tdQc4NRHyGEkE="
   }
 }
