@@ -490,10 +490,16 @@ else
   BOOTLOADER="systemd-boot"
   if [ "$ROLE" != "vanilla" ]; then
     _bootloader_default="systemd-boot"
-    if limine_configured; then _bootloader_default="limine"; fi
-    ask_choice BOOTLOADER "Select your bootloader" "$_bootloader_default" "" \
-      "systemd-boot:systemd-boot — recommended, simple and well tested" \
+    _bootloader_choices=(
+      "systemd-boot:systemd-boot — recommended, simple and well tested"
       "limine:Limine       — can list OSes on other disks; some firmware will not boot it"
+    )
+    # gum highlights the first item and ignores the default, so lead with it.
+    if limine_configured; then
+      _bootloader_default="limine"
+      _bootloader_choices=("${_bootloader_choices[1]}" "${_bootloader_choices[0]}")
+    fi
+    ask_choice BOOTLOADER "Select your bootloader" "$_bootloader_default" "" "${_bootloader_choices[@]}"
   fi
 
   if [ "$BOOTLOADER" = "limine" ]; then
@@ -782,6 +788,8 @@ if run_live_build "Building ${FLAKE_TARGET}..." \
   if $REPLACE_LIMINE && ! remove_limine_boot_entries; then
     echo -e "${RED}⚠ Could not remove the old Limine firmware entry. Before rebooting, delete it${RESET}"
     echo -e "${RED}  with efibootmgr or pick 'Linux Boot Manager' in the firmware boot menu.${RESET}"
+    echo -e "${YELLOW}Reboot skipped. Run 'systemctl reboot' once that is done.${RESET}"
+    exit 1
   fi
   if $USE_LIMINE; then
     echo ""
