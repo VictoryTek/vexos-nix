@@ -139,6 +139,18 @@ limine_unconfigure() {
   echo -e "  ${GREEN}✓ Removed the Limine setting from ${BOOTLOADER_FILE}.${RESET}"
 }
 
+# True when the firmware has a "Limine" entry pointing at this machine's /boot.
+# Catches a machine whose setting is already gone, e.g. after a failed build.
+limine_boot_entry_here() {
+  local partuuid status
+  partuuid="$(findmnt -no PARTUUID /boot)" && [ -n "$partuuid" ] || return 1
+  status="$(sudo bootctl status 2>/dev/null || true)"
+  printf '%s\n' "$status" | awk -v id="${partuuid,,}" '
+    /Title:/ { limine = /Title: Limine$/ }
+    limine && /Partition:/ && index(tolower($0), id) { found = 1 }
+    END { exit !found }'
+}
+
 # Deletes the "Limine" firmware entries that point at this machine's /boot.
 # Entries on other disks belong to other installs and are left alone.
 remove_limine_boot_entries() {
@@ -515,8 +527,7 @@ else
 }
 LIMINENIX
     echo -e "  ${GREEN}✓ bootloader.nix written for Limine.${RESET}"
-  elif limine_configured \
-       || sudo bootctl status 2>/dev/null | grep -E '^[[:space:]]*Title: Limine$' >/dev/null; then
+  elif limine_configured || limine_boot_entry_here; then
     REPLACE_LIMINE=true
     limine_unconfigure
   fi
