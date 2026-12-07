@@ -1,11 +1,11 @@
 ---
-name: ship
-description: Steps and rules for shipping a Tier 2 or 3 change, from research to merged pull request (branch, test first, verify, Sol review, preflight, reviewer, pull request, merge, commit text). Load before the first file edit of such a change, and whenever a workflow skill (/implement-spec, /implement, /to-tickets, /code-review, /pr) runs.
+name: land
+description: Steps and rules for landing a Tier 2 or 3 change, from research to merged pull request (branch, test first, verify, Sol review, preflight, reviewer, pull request, merge, commit text). Load before the first file edit of such a change, and whenever a workflow skill (/implement-spec, /implement, /to-tickets, /code-review, /pr) runs.
 ---
 
-# ship
+# land
 
-Ship a change: research, then a merged pull request (or an open one, if the repo's merge policy says so). The repo's `AGENTS.md` holds the commands, forbidden commands, tiers, and merge policy. This skill holds what is the same in every repo.
+Land a change: research, then a merged pull request (or an open one, if the repo's merge policy says so). The repo's `AGENTS.md` holds the commands, forbidden commands, tiers, and merge policy. This skill holds what is the same in every repo.
 
 ## Steps
 
