@@ -121,6 +121,43 @@ ensure_flake_wrapper() {
   echo -e "${GREEN}✓ /etc/nixos/flake.nix installed.${RESET}"
 }
 
+# ---------- Limine helpers ---------------------------------------------------
+# Choosing systemd-boot on a machine that was set to Limine has to undo both the
+# Nix setting and the firmware boot entry, or the next boot is still Limine's.
+BOOTLOADER_FILE="/etc/nixos/bootloader.nix"
+LIMINE_SETTING_RE='^[[:space:]]*vexos\.bootloader[[:space:]]*=[[:space:]]*"limine"[[:space:]]*;'
+
+limine_configured() { grep -qsE "$LIMINE_SETTING_RE" "$BOOTLOADER_FILE"; }
+
+# Drops the Limine setting, and the file too when nothing else is set in it.
+limine_unconfigure() {
+  limine_configured || return 0
+  sudo sed -i -E "/${LIMINE_SETTING_RE}/d" "$BOOTLOADER_FILE"
+  if ! grep -qvE '^[[:space:]]*(#.*|[{}])?[[:space:]]*$' "$BOOTLOADER_FILE"; then
+    sudo rm -f "$BOOTLOADER_FILE"
+  fi
+  echo -e "  ${GREEN}✓ Removed the Limine setting from ${BOOTLOADER_FILE}.${RESET}"
+}
+
+# Deletes the "Limine" firmware entries that point at this machine's /boot.
+# Entries on other disks belong to other installs and are left alone.
+remove_limine_boot_entries() {
+  local efibootmgr partuuid entries num
+  if ! efibootmgr="$(command -v efibootmgr)"; then
+    efibootmgr="$(nix --extra-experimental-features 'nix-command flakes' \
+      build nixpkgs#efibootmgr --no-link --print-out-paths)/bin/efibootmgr" || return 1
+  fi
+  partuuid="$(findmnt -no PARTUUID /boot)" && [ -n "$partuuid" ] || return 1
+  entries="$(sudo "$efibootmgr" -v)" || return 1
+  for num in $(printf '%s\n' "$entries" \
+      | grep -iE '^Boot[0-9A-F]{4}\*? +Limine[[:space:]]' | grep -iF "$partuuid" \
+      | sed -E 's/^Boot([0-9A-Fa-f]{4}).*/\1/'); do
+    sudo "$efibootmgr" -b "$num" -B >/dev/null || return 1
+    echo -e "  ${GREEN}✓ Removed Limine firmware boot entry Boot${num}.${RESET}"
+  done
+}
+# ---------- End Limine helpers -----------------------------------------------
+
 # ---------- Header -----------------------------------------------------------
 render_header
 echo -e "${YELLOW}Source: ${SCRIPT_URL}${RESET}"
@@ -325,6 +362,9 @@ render_progress "Preparing system..." 1 3
 
 ensure_flake_wrapper
 
+USE_LIMINE=false
+REPLACE_LIMINE=false
+
 # ---------- UEFI / BIOS preflight check -------------------------------------
 # vexos-nix defaults to systemd-boot (UEFI). On Legacy BIOS machines we patch
 # /etc/nixos/bootloader.nix to use GRUB before building.
@@ -440,34 +480,41 @@ else
   # less battle-tested in nixpkgs, so it's presented as a deliberate choice,
   # not a recommendation.
   #
+  # A machine already set to Limine defaults to Limine, so re-running the
+  # installer does not switch its bootloader unasked.
+  #
   # Not offered on vanilla: configuration-vanilla.nix sets
   # boot.loader.systemd-boot.enable directly and never imports
   # modules/system.nix, so vexos.bootloader (which bootloader.nix sets below)
   # isn't a declared option there — it would break evaluation.
-  USE_LIMINE=false
-  if [ "$ROLE" = "vanilla" ]; then
-    :
-  else
-    ask_choice BOOTLOADER "Select your bootloader" "systemd-boot" "" \
-      "systemd-boot:systemd-boot — default, simple and well tested" \
-      "limine:Limine       — opt-in, can list OSes on other disks (dual-boot friendly)"
-    if [ "$BOOTLOADER" = "limine" ]; then USE_LIMINE=true; fi
+  BOOTLOADER="systemd-boot"
+  if [ "$ROLE" != "vanilla" ]; then
+    _bootloader_default="systemd-boot"
+    if limine_configured; then _bootloader_default="limine"; fi
+    ask_choice BOOTLOADER "Select your bootloader" "$_bootloader_default" "" \
+      "systemd-boot:systemd-boot — recommended, simple and well tested" \
+      "limine:Limine       — can list OSes on other disks; some firmware will not boot it"
+  fi
 
-    if [ "$USE_LIMINE" = "true" ]; then
-      echo "  Writing /etc/nixos/bootloader.nix to use Limine..."
-      # Same as the GRUB case above — modules/system.nix stays the single owner
-      # of the actual boot.loader.* assignments via vexos.bootloader.
-      sudo tee /etc/nixos/bootloader.nix > /dev/null << 'LIMINENIX'
+  if [ "$BOOTLOADER" = "limine" ]; then
+    USE_LIMINE=true
+    echo "  Writing /etc/nixos/bootloader.nix to use Limine..."
+    # Same as the GRUB case above — modules/system.nix stays the single owner
+    # of the actual boot.loader.* assignments via vexos.bootloader.
+    sudo tee /etc/nixos/bootloader.nix > /dev/null << 'LIMINENIX'
 # /etc/nixos/bootloader.nix
 # Written by install.sh — Limine instead of the default systemd-boot.
 {
   vexos.bootloader = "limine";
 }
 LIMINENIX
-      echo -e "  ${GREEN}✓ bootloader.nix written for Limine.${RESET}"
-    fi
-    echo ""
+    echo -e "  ${GREEN}✓ bootloader.nix written for Limine.${RESET}"
+  elif limine_configured \
+       || sudo bootctl status 2>/dev/null | grep -E '^[[:space:]]*Title: Limine$' >/dev/null; then
+    REPLACE_LIMINE=true
+    limine_unconfigure
   fi
+  echo ""
 fi
 
 # ---------- ASUS hardware-local.nix -----------------------------------------
@@ -664,6 +711,11 @@ for f in flake.nix hardware-configuration.nix stateless-user-override.nix featur
   fi
 done
 
+# A removed bootloader.nix must leave the index too.
+if [ ! -f /etc/nixos/bootloader.nix ]; then
+  sudo "$GIT" -C /etc/nixos rm -q --cached --ignore-unmatch bootloader.nix
+fi
+
 # ---------- Flake lock refresh -----------------------------------------------
 # Always re-lock before building. A stale /etc/nixos/flake.lock from a previous
 # (failed) install attempt would otherwise pin the flake to an old revision,
@@ -704,11 +756,15 @@ sudo "$GIT" -C /etc/nixos add flake.lock
 # to one compile at a time and costs no time on a cache-hit install —
 # substitutions are governed by max-substitution-jobs, not max-jobs.
 render_progress "Preparing build environment..." 3 3
+# Coming from Limine, systemd-boot may not be on the ESP any more, and
+# nixos-rebuild only updates an existing copy unless told to install.
+BOOTLOADER_OPTS=()
+if $REPLACE_LIMINE; then BOOTLOADER_OPTS=(--install-bootloader); fi
 setup_install_swap
 render_header
 if run_live_build "Building ${FLAKE_TARGET}..." \
      sudo nixos-rebuild "${REBUILD_ACTION}" --flake "git+file:///etc/nixos#${FLAKE_TARGET}" \
-     --max-jobs 1 "${INSTALL_CACHE_OPTS[@]}"; then
+     --max-jobs 1 "${BOOTLOADER_OPTS[@]}" "${INSTALL_CACHE_OPTS[@]}"; then
   echo ""
   echo -e "${GREEN}${BOLD}✓ Build complete. New generation registered as default.${RESET}"
   echo -e "${YELLOW}Reboot now to activate the new system. Your current session will remain active until you do.${RESET}"
@@ -722,6 +778,15 @@ if run_live_build "Building ${FLAKE_TARGET}..." \
     fi
     echo -e "Run 'just update' or use the Up app after reboot to upgrade to the"
     echo -e "target versions automatically once packages are cached (1-3 days).${RESET}"
+  fi
+  if $REPLACE_LIMINE && ! remove_limine_boot_entries; then
+    echo -e "${RED}⚠ Could not remove the old Limine firmware entry. Before rebooting, delete it${RESET}"
+    echo -e "${RED}  with efibootmgr or pick 'Linux Boot Manager' in the firmware boot menu.${RESET}"
+  fi
+  if $USE_LIMINE; then
+    echo ""
+    echo -e "${YELLOW}If the next boot shows your old system, this firmware skipped Limine:${RESET}"
+    echo -e "${YELLOW}re-run this installer and choose systemd-boot.${RESET}"
   fi
   echo ""
   REBOOT_NOW=true
@@ -754,7 +819,7 @@ else
   echo ""
   echo -e "${RED}${BOLD}Reboot skipped.${RESET}"
   echo "  The full log is at ${BUILD_LOG_PATH}. Retry with:"
-  echo "    sudo nixos-rebuild ${REBUILD_ACTION} --flake /etc/nixos#${FLAKE_TARGET} --max-jobs 1"
+  echo "    sudo nixos-rebuild ${REBUILD_ACTION} --flake /etc/nixos#${FLAKE_TARGET} --max-jobs 1 ${BOOTLOADER_OPTS[*]}"
   echo ""
   exit 1
 fi
