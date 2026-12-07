@@ -15,12 +15,26 @@ let
   # import supplied dmabufs"), kills the client, and Chromium then traps
   # (SIGTRAP). Override the system-wide ELECTRON_OZONE_PLATFORM_HINT=auto so
   # WowUp runs through XWayland instead.
+  #
+  # Icon fix: the upstream 2.25.5 AppImage ships only 16x16 and 48x48 hicolor
+  # icons, plus a 16x16 image mislabelled as 128x128, so the app grid upscales
+  # a tiny image and blurs. Add the 512x512 icon from the upstream repo (same
+  # file the 2.25.4 AppImage shipped) and drop the mislabelled 128x128 entry.
+  # Remove once pkgs.unstable.wowup-cf ships a real >=256px hicolor icon.
+  wowup-cf-icon = pkgs.fetchurl {
+    url = "https://raw.githubusercontent.com/WowUp/WowUp/ad9002d1a8cc03839f84575fdefe96e8c2b9db89/wowup-shell/electron-build/flatpak/icon_512x512x32.png"; # v2.25.5
+    hash = "sha256-oPZ8k0uAi+Ne7iaiCRYyFgn6VNYyxc0w5tkuvsk9o38=";
+  };
   wowup-cf = pkgs.symlinkJoin {
     name = "wowup-cf";
     paths = [ pkgs.unstable.wowup-cf ];
     nativeBuildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
       wrapProgram $out/bin/wowup-cf --set ELECTRON_OZONE_PLATFORM_HINT x11
+
+      icons=$out/share/icons/hicolor
+      rm -f $icons/128x128/apps/wowup-cf.png $icons/512x512/apps/wowup-cf.png
+      install -Dm444 ${wowup-cf-icon} $icons/512x512/apps/wowup-cf.png
     '';
   };
 in
