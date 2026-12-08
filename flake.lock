@@ -168,11 +168,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796688695,
-        "narHash": "sha256-x0epYDINzVkDHV4eQu8sDNxXvGMv9ldNfs7Eegkfxx0=",
+        "lastModified": 1796740421,
+        "narHash": "sha256-SaZLS6YgsFav5aLnCVnTXQTIiGSs+hkZKMo8OjbaaPc=",
         "owner": "VictoryTek",
         "repo": "gliff",
-        "rev": "b16198820ded97e6d56272998007fd63e0660366",
+        "rev": "fdd5b27fa4b02c5b846fde84ba8d5432b070130a",
         "type": "github"
       },
       "original": {
@@ -567,11 +567,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795450499,
-        "narHash": "sha256-9/795FQggdPosA6kivZErp15Q0FPLZWGKBOk19m/V6Q=",
+        "lastModified": 1796699468,
+        "narHash": "sha256-YjmR9eqx2RBmA5RodGc3uCP63m6TGbzdvZp3tHNu0G4=",
         "owner": "VictoryTek",
         "repo": "vexos-ai",
-        "rev": "c510485c22b0374959c0937b10d88a12d4ab52b2",
+        "rev": "aaaae3eddf1a4919b411fb92870dfec043d4401d",
         "type": "github"
       },
       "original": {
