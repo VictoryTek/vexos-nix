@@ -353,6 +353,7 @@
         "nixpkgs-unstable": "nixpkgs-unstable",
         "noctalia": "noctalia",
         "proxmox-nixos": "proxmox-nixos",
+        "skills": "skills",
         "sops-nix": "sops-nix",
         "up": "up",
         "vex-vpn": "vex-vpn",
@@ -380,6 +381,22 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796862587,
+        "narHash": "sha256-uxgfENUF85Pb26tXwZqKyAiFF+m8FTDdKcqpFcsv1FM=",
+        "owner": "VictoryTek",
+        "repo": "skills",
+        "rev": "3efde34da27ea05ce585e2221a31615ebdfa1bef",
+        "type": "github"
+      },
+      "original": {
+        "owner": "VictoryTek",
+        "repo": "skills",
         "type": "github"
       }
     },

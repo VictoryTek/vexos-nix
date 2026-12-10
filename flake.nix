@@ -176,6 +176,14 @@
       url = "github:VictoryTek/vexos-ai";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # skills — agent skills whose only home is that repo (land, grill-ui),
+    # installed by modules/agent-skills.nix. A plain source tree, not a flake, so
+    # it has no nixpkgs input to follow.
+    skills = {
+      url = "github:VictoryTek/skills";
+      flake = false;
+    };
   };
 
   outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, impermanence, sops-nix, up, ... }@inputs:
@@ -241,6 +249,11 @@
     # vexos.features.ai.enable is on). Imported here for the same reason as
     # vexVpnModule: `imports` cannot reference the `inputs` module arg.
     vexosAiModule = { imports = [ inputs.vexos-ai.nixosModules.default ]; };
+
+    # Hands the `skills` input to modules/agent-skills.nix — desktop, htpc, server,
+    # vanilla (the roles that import it). Set from here for the same reason as
+    # vexVpnModule: the /etc/nixos wrapper does not pass `inputs` to every role.
+    agentSkillsModule = { vexos.agentSkills.upstream = inputs.skills; };
 
     # Proxmox VE overlay — exposes pkgs.proxmox-ve (and related Proxmox packages).
     # Required by services.proxmox-ve.package (lazy default in the proxmox NixOS module).
@@ -412,13 +425,13 @@
     roles = {
       desktop = {
         homeFile         = ./home-desktop.nix;
-        baseModules      = commonBase ++ [ upModule vexportalModule vexVpnModule vexosAiModule gliffModule ] ++ dmsBase;
+        baseModules      = commonBase ++ [ upModule vexportalModule vexVpnModule vexosAiModule gliffModule agentSkillsModule ] ++ dmsBase;
         extraModules     = [];
         hostLocalModules = featuresModule ++ storageRemoteModule;
       };
       htpc = {
         homeFile         = ./home-htpc.nix;
-        baseModules      = commonBase ++ [ upModule vexportalModule vexVpnModule vexosAiModule vexTheaterModule gliffModule ];
+        baseModules      = commonBase ++ [ upModule vexportalModule vexVpnModule vexosAiModule vexTheaterModule gliffModule agentSkillsModule ];
         extraModules     = [];
         hostLocalModules = featuresModule ++ storageRemoteModule;
       };
@@ -435,7 +448,7 @@
         # modules/server/proxmox.nix) to avoid infinite recursion — `imports`
         # cannot safely reference _module.args.
         # vexboardBase: overlay + NixOS module for the default server dashboard.
-        baseModules      = commonBase ++ [ upModule vexportalModule vexosAiModule gliffModule ] ++ proxmoxBase ++ sopsBase ++ vexboardBase;
+        baseModules      = commonBase ++ [ upModule vexportalModule vexosAiModule gliffModule agentSkillsModule ] ++ proxmoxBase ++ sopsBase ++ vexboardBase;
         extraModules     = [];
         hostLocalModules = serverServicesModule ++ featuresModule ++ storagePoolModule ++ storageRemoteModule;
       };
@@ -456,7 +469,7 @@
       };
       vanilla = {
         homeFile         = ./home-vanilla.nix;
-        baseModules      = [ gliffModule ];
+        baseModules      = [ gliffModule agentSkillsModule ];
         extraModules     = [];
         # Optional feature toggles (gaming, development, print3d, virtualization,
         # gliff) are available on vanilla too — same /etc/nixos/features.nix
