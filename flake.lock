@@ -168,11 +168,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796833084,
-        "narHash": "sha256-oWOepmWzyNwLhFZtyakcNRt7HZH9A2377v3nU5Sa5zw=",
+        "lastModified": 1796924807,
+        "narHash": "sha256-NKIXTF68PiiCegh5EhItjxmsbrjc3FLX5PP3c1pSFx4=",
         "owner": "VictoryTek",
         "repo": "gliff",
-        "rev": "c372e09bc42a9d1006df2b53586546214f57c797",
+        "rev": "6e71fd1369f4d54fc864399161262d8936fbb9c9",
         "type": "github"
       },
       "original": {
@@ -227,11 +227,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1796497007,
-        "narHash": "sha256-OLXAYm7X3o5DT6GcQrD/RzZ5EzR1gPrAja/KVTvVoYI=",
+        "lastModified": 1796799557,
+        "narHash": "sha256-rrW2cA6jM5VYd2NOOsqf+MhcY+SbEPWKqzGN5HQ7pIY=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "3c1b4aef12b6d7161428c0a4caf721a9ebc69277",
+        "rev": "1a679097240bd2402722c2ee3340320ee9b770c5",
         "type": "github"
       },
       "original": {
@@ -503,11 +503,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796058438,
-        "narHash": "sha256-pmntBThN4rKq3iHXoAIwtbrYNZ/9I2fdn+RKAi+N1BA=",
+        "lastModified": 1796916432,
+        "narHash": "sha256-WxUQsI17yV2AvwEgSRG501vwzmPyEZOZxIAbPvR/2vE=",
         "owner": "VictoryTek",
         "repo": "Up",
-        "rev": "1feadc70db8a6a9b3b9ca38f75839737881e1bb0",
+        "rev": "05c31fb79753f43c3ae855c7deadc58e8240ec0f",
         "type": "github"
       },
       "original": {
@@ -564,11 +564,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1796871129,
-        "narHash": "sha256-CswcQCzjbeVBuD2Ip3ik8GUKltQ3MjxRQNuvmVPbLvY=",
+        "lastModified": 1796871729,
+        "narHash": "sha256-v4sVE4DGD01uMjW8SiOmZFhTEXo+Cs+5gjxD75STsJk=",
         "owner": "VictoryTek",
         "repo": "vexboard",
-        "rev": "b5300ee3690d0d873a29b93d3b443af2cec799bc",
+        "rev": "843f68613bdb491a064de681af9a63bdd1e4e980",
         "type": "github"
       },
       "original": {
@@ -584,11 +584,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796829067,
-        "narHash": "sha256-+kExZBeywL2//2eeiWeslCa/N4qGoOSAsJYhELngZpw=",
+        "lastModified": 1796872468,
+        "narHash": "sha256-1tQmS8JbSY0fQvZGBIXKLkBj9kdXtVGlZCadn9BvO1M=",
         "owner": "VictoryTek",
         "repo": "vexos-ai",
-        "rev": "f66c486cf70a67042ecba0af7973b70f71df1430",
+        "rev": "8168052f871515a2b5b6f85a726682b5b3088d7a",
         "type": "github"
       },
       "original": {
@@ -605,11 +605,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796676490,
-        "narHash": "sha256-2/Jso2Bps1VDabG1EIbf2Bro7kMF+c6GkMCZTWDmAZk=",
+        "lastModified": 1796914947,
+        "narHash": "sha256-F2y2QrveZZuB7Ub2bh/tQR/Oq6UZklTQcdC/3LBD5G4=",
         "owner": "VictoryTek",
         "repo": "VexPortal",
-        "rev": "042acafd62c9cb0ce212703138c4589bcdc8369f",
+        "rev": "8b4c939e33e1160c2706e482e545ca9e88b88d7d",
         "type": "github"
       },
       "original": {
@@ -626,11 +626,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796677414,
-        "narHash": "sha256-YkPLAzSKH3iMKtWMcC6wkJQ+i0hHf1gCgCJ5H0B7OT8=",
+        "lastModified": 1796872679,
+        "narHash": "sha256-Umwg2rdWtTuIU9rXcNyxzZKoonIuDropji0n9thPK0c=",
         "owner": "VictoryTek",
         "repo": "VexTheater",
-        "rev": "9b84849dc601838576965dc6b1d9871123e5e3fa",
+        "rev": "3fa07d89ec654e83dee1bb48009cde42dc056484",
         "type": "github"
       },
       "original": {
