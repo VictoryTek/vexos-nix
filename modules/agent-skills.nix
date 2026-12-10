@@ -8,7 +8,7 @@
 #   - skills/<name>/ in the        the skills whose home is VictoryTek/skills (land,
 #     `skills` flake input         grill-ui). Same condition. flake.nix passes the input
 #                                  in as vexos.agentSkills.upstream; change them there,
-#                                  then `nix flake update skills`.
+#                                  the daily flake-update workflow picks that up.
 #   - programs.vexos-ai.skills     the skills the vexos-ai input ships (vexos,
 #                                  vexos-diagnose). Linked only when vexos.features.ai
 #                                  is on: they tell the agent to edit /etc/nixos and rely
