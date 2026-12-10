@@ -5,6 +5,10 @@
 #
 #   - files/agent-skills/<name>/   this repo's own skills. Linked when
 #                                  vexos.features.ai or vexos.features.development is on.
+#   - skills/<name>/ in the        the skills whose home is VictoryTek/skills (land,
+#     `skills` flake input         grill-ui). Same condition. flake.nix passes the input
+#                                  in as vexos.agentSkills.upstream; change them there,
+#                                  then `nix flake update skills`.
 #   - programs.vexos-ai.skills     the skills the vexos-ai input ships (vexos,
 #                                  vexos-diagnose). Linked only when vexos.features.ai
 #                                  is on: they tell the agent to edit /etc/nixos and rely
@@ -36,10 +40,14 @@ let
   # Names come from readDir on source paths, so nothing is built to read them.
   # A folder is a skill only if it holds a SKILL.md (files/agent-skills/.upstream
   # keeps the license and source notes for skills copied in bulk).
-  localDir = ../files/agent-skills;
-  localSkills = lib.filterAttrs (name: _: builtins.pathExists (localDir + "/${name}/SKILL.md"))
-    (lib.mapAttrs (name: _: localDir + "/${name}")
-      (lib.filterAttrs (_: type: type == "directory") (builtins.readDir localDir)));
+  skillsIn = dir: lib.filterAttrs (name: _: builtins.pathExists (dir + "/${name}/SKILL.md"))
+    (lib.mapAttrs (name: _: dir + "/${name}")
+      (lib.filterAttrs (_: type: type == "directory") (builtins.readDir dir)));
+
+  localSkills = skillsIn ../files/agent-skills;
+
+  upstream = config.vexos.agentSkills.upstream;
+  upstreamSkills = if upstream == null then { } else skillsIn (upstream + "/skills");
 
   hasAiSkills = lib.hasAttrByPath [ "programs" "vexos-ai" "skills" ] options;
   aiSkills =
@@ -49,18 +57,31 @@ let
       in lib.genAttrs s.names (name: s.path + "/${name}")
     else { };
 
-  skills = (lib.optionalAttrs (aiOn || devOn) localSkills) // aiSkills;
+  skills = (lib.optionalAttrs (aiOn || devOn) (localSkills // upstreamSkills)) // aiSkills;
 
-  collisions = lib.attrNames (lib.intersectAttrs localSkills aiSkills);
+  # `//` would silently drop one copy of a name, so every pair of sources is checked.
+  clashes = where: a: b:
+    map (name: "${name} (${where})") (lib.attrNames (lib.intersectAttrs a b));
+  collisions =
+    clashes "files/agent-skills and the skills input" localSkills upstreamSkills
+    ++ clashes "files/agent-skills and vexos-ai" localSkills aiSkills
+    ++ clashes "the skills input and vexos-ai" upstreamSkills aiSkills;
 
   centralSet = pkgs.linkFarm "agent-skills" skills;
 in
 {
+  options.vexos.agentSkills.upstream = lib.mkOption {
+    type = lib.types.nullOr lib.types.path;
+    default = null;
+    internal = true;
+    description = "Source tree of the `skills` flake input; its skills/*/ folders are installed.";
+  };
+
   config = lib.mkMerge [
     {
       assertions = [{
         assertion = collisions == [ ];
-        message = "modules/agent-skills.nix: skill name(s) in both files/agent-skills and vexos-ai: ${lib.concatStringsSep ", " collisions}";
+        message = "modules/agent-skills.nix: skill name(s) in more than one source: ${lib.concatStringsSep ", " collisions}";
       }];
     }
 
