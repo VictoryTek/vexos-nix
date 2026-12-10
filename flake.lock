@@ -387,11 +387,11 @@
     "skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1796862587,
-        "narHash": "sha256-uxgfENUF85Pb26tXwZqKyAiFF+m8FTDdKcqpFcsv1FM=",
+        "lastModified": 1796870514,
+        "narHash": "sha256-VGMmm3W6ljLd+Ya6wLx+NXAUgXsp41YOeTJbC3HccKo=",
         "owner": "VictoryTek",
         "repo": "skills",
-        "rev": "3efde34da27ea05ce585e2221a31615ebdfa1bef",
+        "rev": "eef0e7ac3db319944a2452300d043a7146e54e93",
         "type": "github"
       },
       "original": {
@@ -564,11 +564,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1790181590,
-        "narHash": "sha256-u2t4YhhxhUYrWM8igYTa3k7CD8G8Mv4qYMX6PuUnh+c=",
+        "lastModified": 1796871129,
+        "narHash": "sha256-CswcQCzjbeVBuD2Ip3ik8GUKltQ3MjxRQNuvmVPbLvY=",
         "owner": "VictoryTek",
         "repo": "vexboard",
-        "rev": "8aad6388a3746435ccafee6361d47d606dee44ca",
+        "rev": "b5300ee3690d0d873a29b93d3b443af2cec799bc",
         "type": "github"
       },
       "original": {
