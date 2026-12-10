@@ -296,7 +296,7 @@ sudo rm -f /etc/nixos/flake.nix /etc/nixos/flake.lock && sudo nixos-generate-con
 
 ## Updating nixpkgs-unstable (GNOME stack)
 
-The GNOME shell, mutter, GDM, and related packages are sourced from `nixpkgs-unstable` to track the latest GNOME releases. The daily CI auto-update job updates **all** flake inputs, including `nixpkgs-unstable`. Because GNOME stack updates occasionally introduce regressions that break Wayland session startup on VM guests (black screen on boot), it is worth verifying a VM build boots correctly after any unstable bump lands.
+The GNOME shell, mutter, GDM, and related packages are sourced from `nixpkgs-unstable` to track the latest GNOME releases. The daily CI auto-update job (`.github/workflows/update-flake-lock-daily.yml`) updates `nixpkgs`, `nixpkgs-unstable`, `up`, `vexboard`, `vexportal`, `vextheater`, `vexos-ai`, `gliff` and `skills`; it does not update every flake input. Because GNOME stack updates occasionally introduce regressions that break Wayland session startup on VM guests (black screen on boot), it is worth verifying a VM build boots correctly after any unstable bump lands.
 
 If a regression is introduced by a daily bump, roll it back with:
 
