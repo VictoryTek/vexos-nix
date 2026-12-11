@@ -12,8 +12,8 @@
     "hash": "sha256-yp3vkyew6iR2Cuwq8G2rKXsni8JFytQwJutLKkdqZHU="
   },
   "photocraft": {
-    "version": "0.24.5",
-    "hash": "sha256-mBvS1C2G8DIeGsg5rYRDNYQOq7CO9UHMstNvwJjPjd4="
+    "version": "0.24.6",
+    "hash": "sha256-ZkpD/1r1rguJdk+n2U5nULEpcJAZRvvP4TFTGZj1GY0="
   },
   "craft-anything": {
     "version": "0.7.0",
@@ -22,7 +22,7 @@
   "solidcraft": {
     "owner": "tangency-labs",
     "appId": "io.tangencylabs.solidcraft",
-    "version": "0.60.2",
-    "hash": "sha256-pHzfydmMr6DM39O51t1W4nt7MV9y2rcQ769csvauHf8="
+    "version": "0.61.0",
+    "hash": "sha256-se6ogndQOn5Pgnr0mcttDEdRxnzgK3Ceb1JGr9Tcn5I="
   }
 }
