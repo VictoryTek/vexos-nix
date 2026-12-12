@@ -25,14 +25,14 @@
 
 let
   pname = "t3code";
-  version = "0.1.13";
+  version = "0.1.16";
 
   src = fetchurl {
     url = "https://github.com/pingdotgg/t3code/releases/download/v${version}/T3-Code-x86_64.AppImage";
     # Upstream's filename carries no version; keep it in the store name so a bumped
     # version with a stale hash fails instead of silently reusing the old download.
     name = "T3-Code-${version}-x86_64.AppImage";
-    hash = "sha256-2sG76ek8Gl+wlCMyvvqZhZf2oIYjKod2bvXYI1pE9W0=";
+    hash = "sha256-oqwwCLMzUkfsCX0+CdCMr0POcYf9QPRvkw8NTkMTyN4=";
   };
 
   # Pulls the AppImage's own .desktop file and hicolor icon set out at build time so
