@@ -168,11 +168,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797045368,
-        "narHash": "sha256-bidRSwlOLCNn4uZad3ZZnbwxgp92cPWWfivPzSmjzFI=",
+        "lastModified": 1797261246,
+        "narHash": "sha256-zBMUkgZOOqpbHvcAywOL6vUVrhHz/UqPkVSnEJsISso=",
         "owner": "VictoryTek",
         "repo": "gliff",
-        "rev": "c428a0cfaef0cdb671a1eed84723c276b3016b1f",
+        "rev": "71cebc04e163fb7f6287d3254dfa4a13ccb12dfa",
         "type": "github"
       },
       "original": {
@@ -640,11 +640,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796872679,
-        "narHash": "sha256-Umwg2rdWtTuIU9rXcNyxzZKoonIuDropji0n9thPK0c=",
+        "lastModified": 1797263840,
+        "narHash": "sha256-VbH/CdyAmVykPyWttIzPdki7Pl1HYrII379Iexfih+g=",
         "owner": "VictoryTek",
         "repo": "VexTheater",
-        "rev": "3fa07d89ec654e83dee1bb48009cde42dc056484",
+        "rev": "30cfa0200a0327984dd36bb50c2a21445e2adca4",
         "type": "github"
       },
       "original": {
