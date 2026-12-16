@@ -47,7 +47,7 @@ in
     virtualisation.oci-containers.backend = lib.mkDefault "docker";
 
     virtualisation.oci-containers.containers.homepage = {
-      image = "ghcr.io/gethomepage/homepage:v2.9.1";
+      image = "ghcr.io/gethomepage/homepage:v2.10.0";
       ports = [ "${toString cfg.port}:3000" ];
       volumes = [
         "homepage-config:/app/config"
