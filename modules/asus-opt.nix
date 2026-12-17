@@ -92,6 +92,103 @@
       };
     };
 
+    # HID LampArray keyboard light (ITE controller 0B05:19B6 on I2C-HID, e.g. TUF A16 FA608UP).
+    #
+    # These keyboards expose the standard HID LampArray collection (report IDs
+    # 0x41-0x46) and none of the older ASUS report IDs (0x5a / 0x5d), so neither
+    # hid-asus nor asusd can drive the light: brightness written to
+    # asus::kbd_backlight or via `asusctl` is accepted and changes nothing. The
+    # firmware lights the keys during the ASUS logo and then switches them off;
+    # something must take the controller out of autonomous mode and set a colour.
+    #
+    # The ASUS-specific copy of the same collection (0x31-0x36) is driven too, as
+    # the controller answers both. Applied twice a few seconds apart so a late
+    # hid-generic -> hid_asus rebind at boot cannot undo it. Triggered when the
+    # hidraw node appears (boot, driver rebind) and after resume from sleep.
+    # Harmless on models without the device: the service exits 0.
+    services.udev.extraRules = ''
+      SUBSYSTEM=="hidraw", ACTION=="add", KERNELS=="0018:0B05:19B6.*", TAG+="systemd", ENV{SYSTEMD_WANTS}+="asus-lamparray.service"
+    '';
+
+    systemd.services.asus-lamparray =
+      let
+        lampArrayOn = pkgs.writers.writePython3 "asus-lamparray-on" { flakeIgnore = [ "E501" "E741" ]; } ''
+          import fcntl
+          import glob
+          import os
+          import struct
+          import sys
+          import time
+
+
+          def find_node():
+              # No such HID device at all (other ASUS models): do not wait.
+              if not glob.glob("/sys/bus/hid/devices/0018:0B05:19B6.*"):
+                  return None
+              for _ in range(20):
+                  hits = glob.glob("/sys/bus/hid/devices/0018:0B05:19B6.*/hidraw/hidraw*")
+                  if hits:
+                      return "/dev/" + os.path.basename(sorted(hits)[-1])
+                  time.sleep(0.5)
+              return None
+
+
+          def apply(node):
+              try:
+                  fd = os.open(node, os.O_RDWR)
+              except OSError as err:
+                  # Node vanished (driver rebind); the caller looks it up again.
+                  print("cannot open %s: %s" % (node, err), file=sys.stderr)
+                  return False
+              try:
+                  def ioc(nr, buf):
+                      fcntl.ioctl(fd, 0xC0004800 | (len(buf) << 16) | nr, buf, True)
+                      return buf
+
+                  ok = False
+                  # (attributes, range update, control) report IDs: standard, then ASUS copy.
+                  for base in (0x40, 0x30):
+                      try:
+                          attrs = bytearray(23)
+                          attrs[0] = base + 1
+                          count = struct.unpack_from("<H", ioc(7, attrs), 1)[0]
+                          ioc(6, bytearray([base + 6, 0]))  # autonomous mode off
+                          ioc(6, bytearray(struct.pack("<BBHH4B", base + 5, 1, 0, max(count, 1) - 1, 255, 255, 255, 255)))
+                          ok = True
+                      except OSError as err:
+                          print("report base 0x%02x failed: %s" % (base, err), file=sys.stderr)
+                  return ok
+              finally:
+                  os.close(fd)
+
+
+          node = find_node()
+          if node is None:
+              print("no 0B05:19B6 hidraw device found; nothing to do")
+              sys.exit(0)
+
+          ok = apply(node)
+          time.sleep(4)
+          node = find_node()
+          ok = (node is not None and apply(node)) or ok
+          sys.exit(0 if ok else 1)
+        '';
+      in
+      {
+        description = "Light the ASUS keyboard via HID LampArray";
+        # Boot is covered by the udev rule above; only resume needs the targets.
+        wantedBy = [
+          "suspend.target" "hibernate.target" "hybrid-sleep.target" "suspend-then-hibernate.target"
+        ];
+        after = [
+          "suspend.target" "hibernate.target" "hybrid-sleep.target" "suspend-then-hibernate.target"
+        ];
+        serviceConfig = {
+          Type      = "oneshot";
+          ExecStart = lampArrayOn;
+        };
+      };
+
     # Battery charge limit — applied on every boot via sysfs.
     # Writes to the kernel power_supply interface directly; the same path
     # that asusd uses internally.  Only active when batteryChargeLimit < 100.
