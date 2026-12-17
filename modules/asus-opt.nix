@@ -104,10 +104,20 @@
     # The ASUS-specific copy of the same collection (0x31-0x36) is driven too, as
     # the controller answers both. Applied twice a few seconds apart so a late
     # hid-generic -> hid_asus rebind at boot cannot undo it. Triggered when the
-    # hidraw node appears (boot, driver rebind) and after resume from sleep.
+    # hidraw node appears (boot, driver rebind), after resume from sleep, and on
+    # every lid event. White while the lid is open, off while it is closed (the
+    # laptop is typically docked to an external display and logind ignores the
+    # lid, so nothing else would turn the keys off).
     # Harmless on models without the device: the service exits 0.
     services.udev.extraRules = ''
       SUBSYSTEM=="hidraw", ACTION=="add", KERNELS=="0018:0B05:19B6.*", TAG+="systemd", ENV{SYSTEMD_WANTS}+="asus-lamparray.service"
+    '';
+
+    # Re-evaluate the keyboard light whenever the lid opens or closes. The script
+    # reads the lid state itself, so one handler covers both events.
+    services.acpid.enable = true;
+    services.acpid.lidEventCommands = ''
+      ${config.systemd.package}/bin/systemctl restart --no-block asus-lamparray.service
     '';
 
     systemd.services.asus-lamparray =
@@ -133,7 +143,19 @@
               return None
 
 
+          def lid_closed():
+              for path in glob.glob("/proc/acpi/button/lid/*/state"):
+                  try:
+                      with open(path) as f:
+                          return "closed" in f.read()
+                  except OSError:
+                      pass
+              return False
+
+
           def apply(node):
+              # Lid closed (e.g. docked to an external display): keys dark.
+              level = 0 if lid_closed() else 255
               try:
                   fd = os.open(node, os.O_RDWR)
               except OSError as err:
@@ -153,7 +175,7 @@
                           attrs[0] = base + 1
                           count = struct.unpack_from("<H", ioc(7, attrs), 1)[0]
                           ioc(6, bytearray([base + 6, 0]))  # autonomous mode off
-                          ioc(6, bytearray(struct.pack("<BBHH4B", base + 5, 1, 0, max(count, 1) - 1, 255, 255, 255, 255)))
+                          ioc(6, bytearray(struct.pack("<BBHH4B", base + 5, 1, 0, max(count, 1) - 1, level, level, level, level)))
                           ok = True
                       except OSError as err:
                           print("report base 0x%02x failed: %s" % (base, err), file=sys.stderr)
@@ -183,6 +205,9 @@
         after = [
           "suspend.target" "hibernate.target" "hybrid-sleep.target" "suspend-then-hibernate.target"
         ];
+        # Lid events can arrive in quick bursts; never let the start rate limit
+        # refuse one and leave the keys in the wrong state.
+        unitConfig.StartLimitIntervalSec = 0;
         serviceConfig = {
           Type      = "oneshot";
           ExecStart = lampArrayOn;
