@@ -42,6 +42,13 @@ in
       PartOf = "libvirtd.socket libvirtd-ro.socket libvirtd-admin.socket";
     };
 
+    # ── Drop the unused cloud-hypervisor driver dependency ────────────────────
+    # nixpkgs' libvirtd module unconditionally puts pkgs.cloud-hypervisor on the
+    # virtchd service PATH. That package is marked insecure (GHSA-v7p5-939x-236r)
+    # and evaluation refuses it. This stack only drives QEMU/KVM, so virtchd is
+    # never started; clearing its PATH avoids permitting an insecure package.
+    systemd.services.virtchd.path = lib.mkForce [ ];
+
     # ── User groups ───────────────────────────────────────────────────────────
     # libvirtd  — manage GNOME Boxes VMs without sudo
     users.users.${config.vexos.user.name}.extraGroups = [ "libvirtd" ];
