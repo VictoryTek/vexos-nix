@@ -16,11 +16,12 @@ let
   # (SIGTRAP). Override the system-wide ELECTRON_OZONE_PLATFORM_HINT=auto so
   # WowUp runs through XWayland instead.
   #
-  # Icon fix: the upstream 2.25.5 AppImage ships only 16x16 and 48x48 hicolor
-  # icons, plus a 16x16 image mislabelled as 128x128, so the app grid upscales
-  # a tiny image and blurs. Add the 512x512 icon from the upstream repo (same
-  # file the 2.25.4 AppImage shipped) and drop the mislabelled 128x128 entry.
-  # Remove once pkgs.unstable.wowup-cf ships a real >=256px hicolor icon.
+  # Icon fix: pkgs.unstable.wowup-cf 2.26.0 ships Electron's default atom icon
+  # at every hicolor size (16-256), so GNOME's app grid shows the atom. Replace
+  # every size with the WowUp "W", downscaled from the 512x512 icon pinned at
+  # upstream v2.25.5.
+  # Remove once pkgs.unstable.wowup-cf ships correct WowUp icons at all sizes
+  # (check by viewing the 256x256 icon in the package).
   wowup-cf-icon = pkgs.fetchurl {
     url = "https://raw.githubusercontent.com/WowUp/WowUp/ad9002d1a8cc03839f84575fdefe96e8c2b9db89/wowup-shell/electron-build/flatpak/icon_512x512x32.png"; # v2.25.5
     hash = "sha256-oPZ8k0uAi+Ne7iaiCRYyFgn6VNYyxc0w5tkuvsk9o38=";
@@ -28,13 +29,18 @@ let
   wowup-cf = pkgs.symlinkJoin {
     name = "wowup-cf";
     paths = [ pkgs.unstable.wowup-cf ];
-    nativeBuildInputs = [ pkgs.makeWrapper ];
+    nativeBuildInputs = [ pkgs.makeWrapper pkgs.imagemagick ];
     postBuild = ''
       wrapProgram $out/bin/wowup-cf --set ELECTRON_OZONE_PLATFORM_HINT x11
 
       icons=$out/share/icons/hicolor
-      rm -f $icons/128x128/apps/wowup-cf.png $icons/512x512/apps/wowup-cf.png
+      # symlinkJoin links: delete the links, never write through them.
+      find $icons -path '*/apps/wowup-cf.png' -delete
       install -Dm444 ${wowup-cf-icon} $icons/512x512/apps/wowup-cf.png
+      for n in 16 32 48 64 128 256; do
+        magick ${wowup-cf-icon} -filter Lanczos -resize ''${n}x''${n} PNG32:resized.png
+        install -Dm444 resized.png $icons/''${n}x''${n}/apps/wowup-cf.png
+      done
     '';
   };
 in
