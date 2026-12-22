@@ -640,11 +640,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797263840,
-        "narHash": "sha256-VbH/CdyAmVykPyWttIzPdki7Pl1HYrII379Iexfih+g=",
+        "lastModified": 1797871573,
+        "narHash": "sha256-+N5koSz6MzsvBabGAZ12CfuN93VR4Cw0yuXYWEqXYWE=",
         "owner": "VictoryTek",
         "repo": "VexTheater",
-        "rev": "30cfa0200a0327984dd36bb50c2a21445e2adca4",
+        "rev": "92ecbf043c693f6fa2ded56e609c7fb0b620d5f3",
         "type": "github"
       },
       "original": {
