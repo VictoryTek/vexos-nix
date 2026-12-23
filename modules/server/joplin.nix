@@ -174,7 +174,7 @@ in
     };
 
     virtualisation.oci-containers.containers.joplin-server = {
-      image = "joplin/server:3.7.6";
+      image = "joplin/server:3.8.1";
       ports = [ "${toString cfg.port}:22300" ];
       environment = {
         APP_PORT          = "22300";

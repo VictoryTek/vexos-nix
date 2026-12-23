@@ -108,7 +108,7 @@ in
     virtualisation.oci-containers.backend = lib.mkIf (cfg.backend == "docker") (lib.mkDefault "docker");
 
     virtualisation.oci-containers.containers.arcane = {
-      image = "ghcr.io/getarcaneapp/manager:v3.3.1";
+      image = "ghcr.io/getarcaneapp/manager:v3.4.2";
       ports = [ "${toString cfg.port}:3552" ];
       volumes = [
         (if cfg.backend == "docker"
