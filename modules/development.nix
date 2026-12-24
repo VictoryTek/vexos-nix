@@ -35,6 +35,15 @@ in
     # Add the primary user to the docker group so `docker` works without sudo.
     users.users.${config.vexos.user.name}.extraGroups = [ "docker" ];
 
+    # ── GitHub CLI ────────────────────────────────────────────────────────────
+    # Home Manager owns gh and its git credential helper, so the helper path in
+    # ~/.config/git/config tracks the current gh (a hand-run `gh auth setup-git`
+    # hardcodes a store path that vanishes after an update + GC).
+    home-manager.users.${config.vexos.user.name}.programs.gh = {
+      enable = true;
+      gitCredentialHelper.enable = true;
+    };
+
     environment.systemPackages = [
 
       # ── Editor ────────────────────────────────────────────────────────────────
@@ -59,7 +68,6 @@ in
       pkgs.flatpak-builder # Build Flatpak application bundles
 
       # ── General dev utilities ─────────────────────────────────────────────────
-      pkgs.gh # GitHub CLI
       pkgs.git-lfs # Git Large File Storage
       pkgs.jq # JSON processor / pretty-printer
       pkgs.yq-go # YAML / TOML / XML processor
