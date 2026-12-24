@@ -42,6 +42,8 @@ in
     home-manager.users.${config.vexos.user.name}.programs.gh = {
       enable = true;
       gitCredentialHelper.enable = true;
+      # HM writes gh/config.yml as a read-only symlink, so keep user settings here.
+      settings.aliases.co = "pr checkout";
     };
 
     environment.systemPackages = [
