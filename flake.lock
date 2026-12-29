@@ -288,11 +288,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1798271609,
-        "narHash": "sha256-RyqXT19cGiIB62mtaHsO+FqelbvC+LbF0q211xQyCxY=",
+        "lastModified": 1798465808,
+        "narHash": "sha256-5MIUMnEVzI7fB5zVYtp7fVQCyDzDlwexov826oEZs/E=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "08188e72276848880a783b2a36619fe3766f3173",
+        "rev": "c4761e97a7a1219b83355ea42658cecc5f6d9b40",
         "type": "github"
       },
       "original": {
@@ -640,11 +640,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797871573,
-        "narHash": "sha256-+N5koSz6MzsvBabGAZ12CfuN93VR4Cw0yuXYWEqXYWE=",
+        "lastModified": 1798474103,
+        "narHash": "sha256-V+JKo56fhczsazYrqcqkbdLmFs2Tv+EvuzrsstmA7As=",
         "owner": "VictoryTek",
         "repo": "VexTheater",
-        "rev": "92ecbf043c693f6fa2ded56e609c7fb0b620d5f3",
+        "rev": "31288e1a0e4b690eabbc1c9bb312c28a6a5b19d6",
         "type": "github"
       },
       "original": {
