@@ -72,7 +72,7 @@ in
     ];
 
     virtualisation.oci-containers.containers.sportarr = {
-      image = "sportarr/sportarr:4.1.17.1127";
+      image = "sportarr/sportarr:4.1.18.1128";
       ports = [ "${toString cfg.port}:1867" ];
       environment = {
         PUID  = toString cfg.userId;
