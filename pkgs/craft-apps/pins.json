@@ -22,7 +22,7 @@
   "solidcraft": {
     "owner": "tangency-labs",
     "appId": "io.tangencylabs.solidcraft",
-    "version": "0.79.0",
-    "hash": "sha256-n2bS6BW2YTjzjQ3PV9aEWUkbjDXCH/y9AVMwc8S2QNs="
+    "version": "0.80.0",
+    "hash": "sha256-g6xkzLXga1dgxyZhlAhAURglygYeI9GuEcJrsHivm+k="
   }
 }
